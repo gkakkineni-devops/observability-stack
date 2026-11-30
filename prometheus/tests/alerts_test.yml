@@ -108,3 +108,30 @@ tests:
             exp_annotations:
               summary: "node-exporter:9100 is using more than 90% of its memory"
               runbook: "Find the biggest process or container and check for a leak or a low limit."
+
+  # 6. Every request is slower than 500 ms for a while: the latency alert fires.
+  #    A second job where every request is fast stays quiet.
+  - interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="demo-app", le="0.5"}'
+        values: "0+0x30"
+      - series: 'http_request_duration_seconds_bucket{job="demo-app", le="1"}'
+        values: "0+60x30"
+      - series: 'http_request_duration_seconds_bucket{job="demo-app", le="+Inf"}'
+        values: "0+60x30"
+      - series: 'http_request_duration_seconds_bucket{job="fast-app", le="0.5"}'
+        values: "0+60x30"
+      - series: 'http_request_duration_seconds_bucket{job="fast-app", le="1"}'
+        values: "0+60x30"
+      - series: 'http_request_duration_seconds_bucket{job="fast-app", le="+Inf"}'
+        values: "0+60x30"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: HighLatencyP95
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: demo-app
+            exp_annotations:
+              summary: "demo-app p95 latency is above 500 ms"
+              runbook: "Check saturation: CPU, connections, and any slow dependency."
