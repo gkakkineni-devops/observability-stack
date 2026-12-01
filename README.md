@@ -67,7 +67,7 @@ The alert rules have unit tests in `prometheus/tests/alerts_test.yml`. They feed
 CI (`.github/workflows/ci.yml`) does this on every push:
 
 1. `promtool check config` and `promtool test rules`
-2. `amtool check-config`
+2. `amtool check-config`, then `amtool config routes test` to confirm critical and warning alerts reach the webhook
 3. Validates the Grafana dashboard JSON and the compose file
 4. Lints the Dockerfile with hadolint and scans the repo with Trivy
 5. Starts the whole stack, then `scripts/smoke.sh` checks that every target is up, the rules are loaded, the dashboard exists, and that raising the error rate really moves the error-ratio metric

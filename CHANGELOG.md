@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the change landed on main.
 
+## 2026-12
+
+- Dec 1: CI now checks with `amtool config routes test` that critical and warning alerts both end up at the webhook receiver, so a routing mistake in the Alertmanager config gets caught.
+
 ## 2026-11
 
 - Nov 30: Added a rule test for `HighLatencyP95`, the one alert that had none. It checks that slow requests fire it and fast ones don't.

@@ -41,6 +41,15 @@ jobs:
           docker run --rm -v "$PWD/alertmanager:/etc/alertmanager:ro" --entrypoint amtool \
             "$ALERTMANAGER_IMAGE" check-config /etc/alertmanager/alertmanager.yml
 
+      - name: Check that alerts are routed to the webhook
+        run: |
+          for sev in critical warning; do
+            docker run --rm -v "$PWD/alertmanager:/etc/alertmanager:ro" --entrypoint amtool \
+              "$ALERTMANAGER_IMAGE" config routes test \
+              --config.file=/etc/alertmanager/alertmanager.yml \
+              --verify.receivers=demo-webhook severity=$sev job=demo-app
+          done
+
       - name: Check the Grafana dashboard is valid JSON
         run: jq empty grafana/dashboards/*.json
 
