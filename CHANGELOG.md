@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 3: The demo app now uses prometheus-client 0.26.0 (was 0.21.0).
 - Dec 1: CI now checks with `amtool config routes test` that critical and warning alerts both end up at the webhook receiver, so a routing mistake in the Alertmanager config gets caught.
 
 ## 2026-11
