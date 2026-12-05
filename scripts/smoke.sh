@@ -45,6 +45,10 @@ curl -fsS "$PROM/api/v1/rules" | jq -e '
 say "Grafana has the provisioned dashboard"
 curl -fsS -u admin:admin "$GRAFANA/api/search?query=Service" | jq -e 'map(.title) | index("Service overview") != null'
 
+say "Grafana can query Prometheus"
+wait_for "query through the Grafana datasource" \
+  bash -c "curl -fsS -u admin:admin -H 'Content-Type: application/json' $GRAFANA/api/ds/query -d '{\"queries\":[{\"refId\":\"A\",\"datasource\":{\"uid\":\"prometheus\"},\"expr\":\"up\",\"instant\":true}],\"from\":\"now-5m\",\"to\":\"now\"}' | jq -e '.results.A.frames[0].data.values[0] | length > 0'"
+
 say "Send some healthy traffic first"
 for _ in $(seq 1 100); do curl -s -o /dev/null "$APP/work"; done
 

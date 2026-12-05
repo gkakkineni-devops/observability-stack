@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 5: Grafana is now 13.3.2 (was 11.3.0). The smoke test also runs a query through Grafana's Prometheus datasource, so a datasource that stops working after an upgrade gets caught, not just a missing dashboard.
 - Dec 3: The demo app now uses prometheus-client 0.26.0 (was 0.21.0).
 - Dec 1: CI now checks with `amtool config routes test` that critical and warning alerts both end up at the webhook receiver, so a routing mistake in the Alertmanager config gets caught.
 

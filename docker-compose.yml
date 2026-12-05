@@ -28,7 +28,7 @@ services:
     ports: ["127.0.0.1:9100:9100"]
 
   grafana:
-    image: grafana/grafana:11.3.0
+    image: grafana/grafana:13.3.2
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
