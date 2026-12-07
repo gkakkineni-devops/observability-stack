@@ -49,6 +49,11 @@ say "Grafana can query Prometheus"
 wait_for "query through the Grafana datasource" \
   bash -c "curl -fsS -u admin:admin -H 'Content-Type: application/json' $GRAFANA/api/ds/query -d '{\"queries\":[{\"refId\":\"A\",\"datasource\":{\"uid\":\"prometheus\"},\"expr\":\"up\",\"instant\":true}],\"from\":\"now-5m\",\"to\":\"now\"}' | jq -e '.results.A.frames[0].data.values[0] | length > 0'"
 
+say "A bad setting is rejected"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$APP/config?error_rate=lots")
+[ "$code" = 400 ] || { echo "FAILED: expected 400 for a bad error_rate, got $code" >&2; exit 1; }
+echo "ok: got 400"
+
 say "Send some healthy traffic first"
 for _ in $(seq 1 100); do curl -s -o /dev/null "$APP/work"; done
 

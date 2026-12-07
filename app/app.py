@@ -6,6 +6,7 @@ sends alerts to POST /alerts, which just prints them, so you can watch an
 alert travel the whole path without any outside service.
 """
 import json
+import math
 import random
 import threading
 import time
@@ -62,11 +63,23 @@ class Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(length) if length else b""
         if parsed.path == "/config":
             query = parse_qs(parsed.query)
+            # Check every value before changing anything, so one typo can't
+            # leave the settings half applied.
+            changes = {}
+            for key in state:
+                if key not in query:
+                    continue
+                try:
+                    value = float(query[key][0])
+                except ValueError:
+                    value = math.nan
+                if not math.isfinite(value):
+                    return self._send(400, json.dumps({"error": f"{key} must be a number"}))
+                changes[key] = max(value, 0.0)
+            if "error_rate" in changes:
+                changes["error_rate"] = min(changes["error_rate"], 1.0)
             with lock:
-                if "error_rate" in query:
-                    state["error_rate"] = min(max(float(query["error_rate"][0]), 0.0), 1.0)
-                if "latency" in query:
-                    state["latency"] = max(float(query["latency"][0]), 0.0)
+                state.update(changes)
                 current = dict(state)
             return self._send(200, json.dumps(current))
         if parsed.path == "/alerts":
