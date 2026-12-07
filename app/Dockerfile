@@ -1,4 +1,4 @@
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 RUN pip install --no-cache-dir prometheus-client==0.26.0 \
  && useradd --create-home --uid 10001 app
