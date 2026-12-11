@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 11: The README's "see an alert fire" steps now say that both `HighErrorRatio` and `ErrorBudgetBurnFast` fire, and that the inhibit rule then mutes the warning. Before, it only named the warning.
 - Dec 7: The demo app image is now built on Python 3.14 (was 3.12).
 - Dec 7: `POST /config` on the demo app now answers 400 to a value that isn't a number (including `nan` and `inf`) and changes nothing. Before, a typo dropped the connection, and `latency=nan` made every `/work` request crash. The smoke test checks it.
 - Dec 5: Grafana is now 13.3.2 (was 11.3.0). The smoke test also runs a query through Grafana's Prometheus datasource, so a datasource that stops working after an upgrade gets caught, not just a missing dashboard.

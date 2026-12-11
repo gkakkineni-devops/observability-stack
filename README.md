@@ -50,7 +50,9 @@ To see an alert fire, make the app fail more:
 curl -X POST "http://127.0.0.1:8000/config?error_rate=0.6"
 ```
 
-After a couple of minutes `HighErrorRatio` fires, and the app logs the webhook it receives (`docker compose logs demo-app`). Set `error_rate=0` to resolve it.
+Send some traffic to http://127.0.0.1:8000/work while it's raised. After a couple of minutes two alerts fire: `HighErrorRatio` (warning) and `ErrorBudgetBurnFast` (critical). The app prints each one it gets from Alertmanager, as lines like `ALERT FIRING: ErrorBudgetBurnFast (critical) - ...` (`docker compose logs demo-app`).
+
+You may see the warning first, because the critical alert also needs the 1 hour error ratio to climb. Once the critical one is firing, the inhibit rule mutes the warning for the same job, so after that only the critical alert comes through. Set `error_rate=0` to resolve them.
 
 `make down` removes everything.
 
