@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 14: Added a rule test for the quiet side of `DiskWillFillIn4Hours`: a big disk filling slowly, and tmpfs and overlay mounts filling fast, must not fire it.
 - Dec 11: The README's "see an alert fire" steps now say that both `HighErrorRatio` and `ErrorBudgetBurnFast` fire, and that the inhibit rule then mutes the warning. Before, it only named the warning.
 - Dec 7: The demo app image is now built on Python 3.14 (was 3.12).
 - Dec 7: `POST /config` on the demo app now answers 400 to a value that isn't a number (including `nan` and `inf`) and changes nothing. Before, a typo dropped the connection, and `latency=nan` made every `/work` request crash. The smoke test checks it.

@@ -135,3 +135,18 @@ tests:
             exp_annotations:
               summary: "demo-app p95 latency is above 500 ms"
               runbook: "Check saturation: CPU, connections, and any slow dependency."
+
+  # 7. The disk alert stays quiet for a big disk that is filling slowly, and it
+  #    ignores tmpfs and overlay mounts even when they shrink fast.
+  - interval: 10m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node", instance="node-exporter:9100", mountpoint="/", fstype="ext4"}'
+        values: "100000000000-100000000x30"
+      - series: 'node_filesystem_avail_bytes{job="node", instance="node-exporter:9100", mountpoint="/run", fstype="tmpfs"}'
+        values: "10000000000-1000000000x30"
+      - series: 'node_filesystem_avail_bytes{job="node", instance="node-exporter:9100", mountpoint="/merged", fstype="overlay"}'
+        values: "10000000000-1000000000x30"
+    alert_rule_test:
+      - eval_time: 120m
+        alertname: DiskWillFillIn4Hours
+        exp_alerts: []
