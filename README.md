@@ -64,7 +64,7 @@ Every alert has a summary and a runbook note, so whoever gets paged knows where 
 
 ## How it's tested
 
-The alert rules have unit tests in `prometheus/tests/alerts_test.yml`. They feed in fake time series and check which alerts fire and what they say. Run them with `make test`.
+The alert rules have unit tests in `prometheus/tests/alerts_test.yml`. They feed in fake time series and check which alerts fire and what they say. Run them with `make test`. To check the Prometheus, Alertmanager and dashboard files without starting the stack, run `make check` (it needs Docker and `jq`; CI runs the same checks).
 
 CI (`.github/workflows/ci.yml`) does this on every push:
 

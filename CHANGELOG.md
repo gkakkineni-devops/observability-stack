@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 17: Added `make check`, which runs the same config checks CI does (`promtool check config`, `amtool check-config`, and the dashboard JSON) so a typo can be caught before pushing.
 - Dec 14: Added a rule test for the quiet side of `DiskWillFillIn4Hours`: a big disk filling slowly, and tmpfs and overlay mounts filling fast, must not fire it.
 - Dec 11: The README's "see an alert fire" steps now say that both `HighErrorRatio` and `ErrorBudgetBurnFast` fire, and that the inhibit rule then mutes the warning. Before, it only named the warning.
 - Dec 7: The demo app image is now built on Python 3.14 (was 3.12).

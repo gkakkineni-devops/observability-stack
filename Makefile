@@ -1,10 +1,17 @@
-.PHONY: up down test smoke logs
+.PHONY: up down check test smoke logs
 
 up:        ## start everything
 	docker compose up -d --build
 
 down:      ## stop and remove everything
 	docker compose down -v
+
+check:     ## check the Prometheus, Alertmanager and Grafana files without starting anything
+	docker run --rm -v "$$PWD/prometheus:/etc/prometheus:ro" --entrypoint promtool \
+	  prom/prometheus:v3.13.5 check config /etc/prometheus/prometheus.yml
+	docker run --rm -v "$$PWD/alertmanager:/etc/alertmanager:ro" --entrypoint amtool \
+	  prom/alertmanager:v0.34.2 check-config /etc/alertmanager/alertmanager.yml
+	jq empty grafana/dashboards/*.json
 
 test:      ## unit-test the alert rules (needs the prom/prometheus image)
 	docker run --rm -v "$$PWD/prometheus:/etc/prometheus:ro" --entrypoint promtool \
