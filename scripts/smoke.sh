@@ -76,7 +76,15 @@ for _ in $(seq 1 150); do
   fi
   sleep 2
 done
-[ -n "$fired" ] || { echo "FAILED: HighErrorRatio never fired in Prometheus" >&2; exit 1; }
+if [ -z "$fired" ]; then
+  echo "FAILED: HighErrorRatio never fired in Prometheus" >&2
+  # Show what Prometheus saw, so a red run says why without a rerun.
+  echo "error ratio now:" >&2
+  curl -fsS --data-urlencode 'query=job:http_errors:ratio_rate5m{job="demo-app"}' "$PROM/api/v1/query" | jq -c '.data.result' >&2 || true
+  echo "alerts Prometheus knows about:" >&2
+  curl -fsS "$PROM/api/v1/alerts" | jq -c '[.data.alerts[] | {alertname: .labels.alertname, state}]' >&2 || true
+  exit 1
+fi
 echo "ok: HighErrorRatio is firing in Prometheus"
 wait_for "alert delivered to Alertmanager" \
   bash -c "curl -fsS $AM/api/v2/alerts | jq -e '[.[] | select(.labels.alertname==\"HighErrorRatio\")] | length > 0'"
