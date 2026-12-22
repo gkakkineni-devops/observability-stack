@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 22: Added a rule test that a target dropping for one minute and coming back does not fire `InstanceDown`, since the alert waits a full minute before it pages.
 - Dec 18: When `HighErrorRatio` never fires, the smoke test now prints the current error ratio and the alerts Prometheus knows about before it fails, so a red run shows why.
 - Dec 17: Added `make check`, which runs the same config checks CI does (`promtool check config`, `amtool check-config`, and the dashboard JSON) so a typo can be caught before pushing.
 - Dec 14: Added a rule test for the quiet side of `DiskWillFillIn4Hours`: a big disk filling slowly, and tmpfs and overlay mounts filling fast, must not fire it.

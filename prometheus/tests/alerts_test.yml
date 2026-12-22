@@ -25,6 +25,20 @@ tests:
               summary: "demo-app on demo-app:8000 is down"
               runbook: "Check the container is running and that /metrics answers."
 
+  # 1b. A target that drops for one minute and comes back is not paged. It is
+  #     pending at 2m and healthy again at 3m, so the alert never fires.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="demo-app", instance="demo-app:8000"}'
+        values: "1 1 0 1 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: InstanceDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: InstanceDown
+        exp_alerts: []
+
   # 2. A quarter of requests fail for a long time: both error alerts fire.
   - interval: 1m
     input_series:
