@@ -81,6 +81,31 @@ tests:
         alertname: ErrorBudgetBurnFast
         exp_alerts: []
 
+  # 3b. A short burst of errors after an hour of clean traffic does not page.
+  #     The 5 minute ratio is well over the burn threshold at 74m, but the 1 hour
+  #     ratio is not, and ErrorBudgetBurnFast needs both.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="demo-app", method="GET", path="/work", status="200"}'
+        values: "0+60x90"
+      - series: 'http_requests_total{job="demo-app", method="GET", path="/work", status="500"}'
+        values: "0x70 20x20"
+    promql_expr_test:
+      - expr: job:http_errors:ratio_rate5m > bool (14.4 * 0.001)
+        eval_time: 74m
+        exp_samples:
+          - labels: '{job="demo-app"}'
+            value: 1
+      - expr: job:http_errors:ratio_rate1h > bool (14.4 * 0.001)
+        eval_time: 74m
+        exp_samples:
+          - labels: '{job="demo-app"}'
+            value: 0
+    alert_rule_test:
+      - eval_time: 74m
+        alertname: ErrorBudgetBurnFast
+        exp_alerts: []
+
   # 4. A disk that loses 1 GB every 10 minutes is caught hours before it is full.
   - interval: 10m
     input_series:
