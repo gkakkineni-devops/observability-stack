@@ -4,6 +4,7 @@ Newest first. Dates are when the change landed on main.
 
 ## 2026-12
 
+- Dec 31: Prometheus now waits for the demo app's healthcheck to pass before it starts, so the first scrapes don't hit an app that is still booting.
 - Dec 29: `make check` now also runs `docker compose config --quiet`, the compose file check CI already did, so a typo in `docker-compose.yml` shows up before pushing.
 - Dec 23: Added a rule test that a short burst of errors after an hour of clean traffic does not fire `ErrorBudgetBurnFast`. The 5 minute ratio is over the threshold but the 1 hour ratio is not, and the alert needs both.
 - Dec 22: Added a rule test that a target dropping for one minute and coming back does not fire `InstanceDown`, since the alert waits a full minute before it pages.

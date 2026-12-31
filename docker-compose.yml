@@ -14,7 +14,13 @@ services:
     volumes:
       - ./prometheus:/etc/prometheus:ro
     ports: ["127.0.0.1:9090:9090"]
-    depends_on: [alertmanager, demo-app, node-exporter]
+    depends_on:
+      alertmanager:
+        condition: service_started
+      demo-app:
+        condition: service_healthy
+      node-exporter:
+        condition: service_started
 
   alertmanager:
     image: prom/alertmanager:v0.34.2
