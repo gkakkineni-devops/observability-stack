@@ -83,8 +83,12 @@ class Handler(BaseHTTPRequestHandler):
                 current = dict(state)
             return self._send(200, json.dumps(current))
         if parsed.path == "/alerts":
-            payload = json.loads(body or b"{}")
-            for alert in payload.get("alerts", []):
+            try:
+                payload = json.loads(body or b"{}")
+                alerts = payload.get("alerts", [])
+            except (ValueError, AttributeError):
+                return self._send(400, json.dumps({"error": "body must be a JSON object"}))
+            for alert in alerts:
                 labels = alert.get("labels", {})
                 print(
                     f"ALERT {alert.get('status', '?').upper()}: {labels.get('alertname')} "

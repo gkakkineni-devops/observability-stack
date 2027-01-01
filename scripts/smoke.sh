@@ -54,6 +54,11 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$APP/config?error_rate=lo
 [ "$code" = 400 ] || { echo "FAILED: expected 400 for a bad error_rate, got $code" >&2; exit 1; }
 echo "ok: got 400"
 
+say "A broken alert body is rejected"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST --data 'not json' "$APP/alerts")
+[ "$code" = 400 ] || { echo "FAILED: expected 400 for a body that isn't JSON, got $code" >&2; exit 1; }
+echo "ok: got 400"
+
 say "Send some healthy traffic first"
 for _ in $(seq 1 100); do curl -s -o /dev/null "$APP/work"; done
 

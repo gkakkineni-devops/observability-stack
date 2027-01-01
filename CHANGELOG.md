@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the change landed on main.
 
+## 2027-01
+
+- Jan 1: `POST /alerts` on the demo app now answers 400 when the body isn't a JSON object. Before, bad input raised an error and dropped the connection. The smoke test checks it.
+
 ## 2026-12
 
 - Dec 31: Prometheus now waits for the demo app's healthcheck to pass before it starts, so the first scrapes don't hit an app that is still booting.
